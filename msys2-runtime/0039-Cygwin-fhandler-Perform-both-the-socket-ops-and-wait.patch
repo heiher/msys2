@@ -1,0 +1,102 @@
+From 71adc8ba6bcb2ba634007efd9e29f75879afc8ef Mon Sep 17 00:00:00 2001
+From: hev <r@hev.cc>
+Date: Thu, 13 Feb 2025 21:40:17 +0800
+Subject: [PATCH 1/2] Cygwin: fhandler: Perform both the socket ops and wait
+ for events
+
+---
+ winsup/cygwin/fhandler/socket_inet.cc  | 18 ++++++++++--------
+ winsup/cygwin/fhandler/socket_local.cc | 18 ++++++++++--------
+ 2 files changed, 20 insertions(+), 16 deletions(-)
+
+diff --git a/winsup/cygwin/fhandler/socket_inet.cc b/winsup/cygwin/fhandler/socket_inet.cc
+index 5ed0cb0ec..940c41e23 100644
+--- a/winsup/cygwin/fhandler/socket_inet.cc
++++ b/winsup/cygwin/fhandler/socket_inet.cc
+@@ -887,11 +887,13 @@ fhandler_socket_inet::accept4 (struct sockaddr *peer, int *len, int flags)
+     }
+ 
+   SOCKET res = INVALID_SOCKET;
+-  while (!(res = wait_for_events (FD_ACCEPT | FD_CLOSE, 0))
+-	 && (res = ::accept (get_socket (), (struct sockaddr *) &lpeer, &llen))
+-	    == INVALID_SOCKET
+-	 && WSAGetLastError () == WSAEWOULDBLOCK)
+-    ;
++  for (;;)
++    {
++      int r = wait_for_events (FD_ACCEPT | FD_CLOSE, 0);
++      res = ::accept (get_socket (), (struct sockaddr *) &lpeer, &llen);
++      if (r || res != INVALID_SOCKET || WSAGetLastError () != WSAEWOULDBLOCK)
++        break;
++    }
+   if (res == INVALID_SOCKET)
+     set_winsock_errno ();
+   else
+@@ -1177,9 +1179,9 @@ fhandler_socket_inet::recv_internal (LPWSAMSG wsamsg, bool use_recvmsg)
+   /* Note: Don't call WSARecvFrom(MSG_PEEK) without actually having data
+      waiting in the buffers, otherwise the event handling gets messed up
+      for some reason. */
+-  while (!(res = wait_for_events (evt_mask | FD_CLOSE, wait_flags))
+-	 || saw_shutdown_read ())
++  for (;;)
+     {
++      int r = wait_for_events (evt_mask | FD_CLOSE, wait_flags);
+       DWORD dwFlags = wsamsg->dwFlags | (read_oob ? MSG_OOB : 0);
+       if (use_recvmsg)
+ 	res = WSARecvMsg (get_socket (), wsamsg, &wret, NULL, NULL);
+@@ -1231,7 +1233,7 @@ fhandler_socket_inet::recv_internal (LPWSAMSG wsamsg, bool use_recvmsg)
+ 	  if (!wsacnt)
+ 	    break;
+ 	}
+-      else if (WSAGetLastError () != WSAEWOULDBLOCK)
++      else if (r || WSAGetLastError () != WSAEWOULDBLOCK)
+ 	break;
+     }
+ 
+diff --git a/winsup/cygwin/fhandler/socket_local.cc b/winsup/cygwin/fhandler/socket_local.cc
+index 0498edc40..3cd3c51c5 100644
+--- a/winsup/cygwin/fhandler/socket_local.cc
++++ b/winsup/cygwin/fhandler/socket_local.cc
+@@ -1049,11 +1049,13 @@ fhandler_socket_local::accept4 (struct sockaddr *peer, int *len, int flags)
+     }
+ 
+   SOCKET res = INVALID_SOCKET;
+-  while (!(res = wait_for_events (FD_ACCEPT | FD_CLOSE, 0))
+-	 && (res = ::accept (get_socket (), (struct sockaddr *) &lpeer, &llen))
+-	    == INVALID_SOCKET
+-	 && WSAGetLastError () == WSAEWOULDBLOCK)
+-    ;
++  for (;;)
++    {
++      int r = wait_for_events (FD_ACCEPT | FD_CLOSE, 0);
++      res = ::accept (get_socket (), (struct sockaddr *) &lpeer, &llen);
++      if (r || res != INVALID_SOCKET || WSAGetLastError () != WSAEWOULDBLOCK)
++        break;
++    }
+   if (res == INVALID_SOCKET)
+     set_winsock_errno ();
+   else
+@@ -1210,9 +1212,9 @@ fhandler_socket_local::recv_internal (LPWSAMSG wsamsg, bool use_recvmsg)
+   /* Note: Don't call WSARecvFrom(MSG_PEEK) without actually having data
+      waiting in the buffers, otherwise the event handling gets messed up
+      for some reason. */
+-  while (!(res = wait_for_events (evt_mask | FD_CLOSE, wait_flags))
+-	 || saw_shutdown_read ())
++  for (;;)
+     {
++      int r = wait_for_events (evt_mask | FD_CLOSE, wait_flags);
+       DWORD dwFlags = wsamsg->dwFlags;
+       if (use_recvmsg)
+ 	res = WSARecvMsg (get_socket (), wsamsg, &wret, NULL, NULL);
+@@ -1264,7 +1266,7 @@ fhandler_socket_local::recv_internal (LPWSAMSG wsamsg, bool use_recvmsg)
+ 	  if (!wsacnt)
+ 	    break;
+ 	}
+-      else if (WSAGetLastError () != WSAEWOULDBLOCK)
++      else if (r || WSAGetLastError () != WSAEWOULDBLOCK)
+ 	break;
+     }
+ 
+-- 
+2.51.0
+

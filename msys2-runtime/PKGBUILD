@@ -68,7 +68,9 @@ source=('msys2-runtime'::git://sourceware.org/git/newlib-cygwin.git#tag=cygwin-$
         0036-Avoid-sharing-cygheaps-across-Cygwin-versions.patch
         0037-uname-report-msys2-runtime-commit-hash-too.patch
         0038-Cygwin-Adjust-CWD-magic-to-accommodate-for-the-lates.patch
-        0039-Cygwin-Fix-segfault-when-XSAVE-area-sizes-are-unalig.patch)
+        0039-Cygwin-Fix-segfault-when-XSAVE-area-sizes-are-unalig.patch
+        0039-Cygwin-fhandler-Perform-both-the-socket-ops-and-wait.patch
+        0040-Cygwin-fhandler-Allow-settings-SO_REUSEADDR-on-strea.patch)
 sha256sums=('f05acd30000aa003b1bb040cdf24ac4c85e85d0bc924126e5cafc66de975342d'
             '5f9262953542e823f7b5535257936dab5209d472aabd379b14584fe45c5311c8'
             'eae9773ed4d226f1938aceb4e0f25047ff3844758677a2c0f8a8b98bd7701015'
@@ -109,7 +111,9 @@ sha256sums=('f05acd30000aa003b1bb040cdf24ac4c85e85d0bc924126e5cafc66de975342d'
             '69803c6c6dc6939ec27c71dc3fc21fc9d71cb6475f5a0c395f73a8027b733fe6'
             '9d991051bf5ce05fc882fb8bfc5b6c2239e7eb0cbe71b1db61c52599b581da9c'
             '9256c38f9d41e37b31d080df14f1d49633caa1e5a17a3e7234d5c2ac67e191a7'
-            '8f7fa3b5b61921be8ea51b6b7d158e1d024c2e70261db9078ae0c207471143c2')
+            '8f7fa3b5b61921be8ea51b6b7d158e1d024c2e70261db9078ae0c207471143c2'
+            'a279840c1d3cd4e74085d93516ce131aaf251dc83c6bd9f006673781b9c02fcf'
+            'c612175d1df594dbff2659b261c98489a837e93cd4dd8bbccb5d258c0e2ab08c')
 
 # Helper macros to help make tasks easier #
 apply_patch_with_msg() {
@@ -186,7 +190,9 @@ prepare() {
   0036-Avoid-sharing-cygheaps-across-Cygwin-versions.patch \
   0037-uname-report-msys2-runtime-commit-hash-too.patch \
   0038-Cygwin-Adjust-CWD-magic-to-accommodate-for-the-lates.patch \
-  0039-Cygwin-Fix-segfault-when-XSAVE-area-sizes-are-unalig.patch
+  0039-Cygwin-Fix-segfault-when-XSAVE-area-sizes-are-unalig.patch \
+  0039-Cygwin-fhandler-Perform-both-the-socket-ops-and-wait.patch \
+  0040-Cygwin-fhandler-Allow-settings-SO_REUSEADDR-on-strea.patch
 }
 
 build() {
