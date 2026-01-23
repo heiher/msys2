@@ -1,0 +1,26 @@
+From c960216842fd1d870244a579610a77cf48ce5986 Mon Sep 17 00:00:00 2001
+From: hev <git@hev.cc>
+Date: Mon, 12 May 2025 11:04:30 +0800
+Subject: [PATCH 2/2] Cygwin: fhandler: Allow settings SO_REUSEADDR on stream
+ sockets
+
+---
+ winsup/cygwin/fhandler/socket_inet.cc | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/winsup/cygwin/fhandler/socket_inet.cc b/winsup/cygwin/fhandler/socket_inet.cc
+index 940c41e23..b839bdd36 100644
+--- a/winsup/cygwin/fhandler/socket_inet.cc
++++ b/winsup/cygwin/fhandler/socket_inet.cc
+@@ -1791,8 +1791,6 @@ fhandler_socket_inet::setsockopt (int level, int optname, const void *optval,
+ 	      set_errno (EINVAL);
+ 	      return ret;
+ 	    }
+-	  if (get_socket_type () == SOCK_STREAM)
+-	    ignore = true;
+ 	  break;
+ 
+ 	case SO_RCVTIMEO:
+-- 
+2.51.0
+
